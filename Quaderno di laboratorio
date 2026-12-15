@@ -446,3 +446,74 @@ bash pseudogene_find_eliminate.sh # Eseguire script
 
 #comando che attiva orthofinder sui proteomi senza pseudogeni
 orthofinder -f  ../00_data/03_dataset/02_proteoms -t 10 -a 10 -o .
+
+#PARALOG FILTERING 
+#comando che effettua il paralog filtering
+while IFS=' ' read -r OG tree; do python3 /home/PERSONALE/mirko.martini3/Lab_CompGeno/00_practice/99_scripts/disco.py -i <(echo "$tree") -o ../../../01_DISCO/${OG/:/}.nwk -d "|" -m 4 --remove_in_paralogs --keep-labels --verbose >> ../../../01_DISCO/disco.log; done < <(sed -E 's/[A-Z][a-z]{5}_//g; s/\)n[0-9]*+/\)/g' Resolved_Gene_Trees.txt)
+
+#SPLITTING DEI SUBTREE
+#!/bin/bash
+
+# Script to split the DISCO outputs into individual trees and recreate orthogroups based on the original sequences.
+# $1 is the path to the original orthogroup sequences folder from OrthoFinder.
+
+echo "Splitting DISCO outputs ..."
+
+mkdir split
+
+# Split the multiline output in multiple outputs
+for disco in *.nwk; do
+        OGname=$(basename -s .nwk "$disco")
+        split -d -a 2 -l 1 --additional-suffix=.nwk "$disco" split/"$OGname"_
+done
+
+mkdir ../disco_OG
+
+# Define original sequence folder with $1
+OG_folder=$(realpath $1)
+
+# recreate orthogroups using original ones. It is MANDATORY to substitute all '-' with '_' because it is te only way to grap exactly
+# the meant sequence.
+
+echo "Recreating orthogroups ..."
+
+cd split
+
+for tree in *_*.nwk; do
+    name="${tree%.nwk}"
+    OG="${name%%_*}"  # Extract the part before the number
+    output="../../disco_OG/$name.faa"
+
+    # Extract unique sequence names from tree
+    grep -o -E "[A-Z][a-z]{5}\|.[^:]+" "$tree" | sort -u > tmp_seqs.txt
+
+    # Extract sequences in one go using awk
+    awk -v seqs=tmp_seqs.txt '
+        function normalise(id) {
+            gsub(/-/, "_", id)
+            return id
+        }
+
+        BEGIN {while ((getline id < seqs) > 0)
+            wanted[normalise(id)] = 1
+            close(seqs)
+        }
+
+        /^>/ {id = substr($0, 2)
+            keep = (normalise(id) in wanted)
+        }
+
+        keep { print }
+    ' "$OG_folder/$OG.fa" >> "$output"
+done
+
+# Clean up temporary file
+rm -f tmp_seqs.txt
+
+
+#ALLINEMANTO E TRIMMING
+
+#Comando per selezionare casualmente 200 ortogruppi singlecopy e ne scrive il nome su un file
+ls ../../../00_orthofinder/Results_Dec14/Single_Copy_Orthologue_Sequences/*.fa | shuf -n200 > OG_for_speciestree.txt
+#comando per cancellare la stringa davanti
+sed 's|../../../00_orthofinder/Results_Dec14/Single_Copy_Orthologue_Sequences/||; s/.fa//' OG_for_speciestree.txt 
