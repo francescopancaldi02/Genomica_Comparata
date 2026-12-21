@@ -517,6 +517,6 @@ rm -f tmp_seqs.txt
 ls ../../../00_orthofinder/Results_Dec14/Single_Copy_Orthologue_Sequences/*.fa | shuf -n200 > OG_for_speciestree.txt
 #comando per cancellare la stringa davanti
 sed -i 's|../../../00_orthofinder/Results_Dec14/Single_Copy_Orthologue_Sequences/||; s/.fa//' OG_for_speciestree.txt
-#comando per
+#comando per fare allineamento
 for OG in $(cat OG_for_speciestree.txt); do mafft --auto --anysymbol ../../../02_disco_OG/"$OG"_00.faa > 00_alignements/"$OG"_aligned.faa; done
 
