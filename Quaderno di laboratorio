@@ -520,3 +520,12 @@ sed -i 's|../../../00_orthofinder/Results_Dec14/Single_Copy_Orthologue_Sequences
 #comando per fare allineamento single-gene
 for OG in $(cat OG_for_speciestree.txt); do mafft --auto --anysymbol ../../../02_disco_OG/"$OG"_00.faa > 00_alignements/"$OG"_aligned.faa; done
 
+#comando per trimmare, bmge v2.0
+for aln in *; do bmge -i "$aln" -t AA -m BLOSUM62 -e 0.5 -g 0.4 -of ../01_trimmed/${aln/_aligned.faa/_trimmed.faa}; done
+
+#comando per inferenza filogenetica
+iqtree -m TESTNEW -b 100 -s 00_orthogroups/01_trimmed/ --prefix species_tree -nt 10 -msub
+
+#07_GeneFamiliesEvolutions
+#comando per rendere tabella ortogruppi leggibile da cafe
+cut -f1,2,3,4,5,6,7 Orthogroups.GeneCount.tsv | sed -E 's/^/NONE\t/'
