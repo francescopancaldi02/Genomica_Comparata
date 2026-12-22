@@ -1,4 +1,4 @@
-Drosuz,Stocal	-93.4
+Drosuz,Stocal,Glofus	-93.4
 Anoste,Aedalb	-139.5
 Anoste,Aedalb,Phlpap	-233.1
-Anoste,Aedalb,Phlpap,Drosuz,Stocal	-251.7
+Anoste,Aedalb,Phlpap,Drosuz,Stocal,Glofus	-251.7
