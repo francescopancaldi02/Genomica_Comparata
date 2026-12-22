@@ -350,7 +350,15 @@ maker -base Anoste_rnd2
 
 #round3 è stato fatto analogamente ai passaggi precedenti.
 
-
+#AGAT e BUSCO sui dati di round2
+agat_sp_statistics.pl --gff maker2_annotation.gff -o Anoste_rnd2_model_stats.log # GAAS enviroment
+agat_sq_repeats_analyzer.pl -i maker2_annotation.gff -o Anoste_rnd2_repeats.log
+agat_sp_statistics.pl --gff maker3_annotation.gff -o Anoste_rnd3_model_stats.log 
+agat_sq_repeats_analyzer.pl -i maker3_annotation.gff -o Anoste_rnd3_repeats.log
+conda activate sequence 
+export NUMEXPR_MAX_THREADS=80
+busco -m prot -l $BUSCO/diptera_odb12 -c 15 -o Anoste_rnd2_prot_busco -i maker2_annotation.proteins.fasta
+busco -m prot -l $BUSCO/diptera_odb12 -c 15 -o Anoste_rnd3_prot_busco -i maker3_annotation.proteins.fasta
 
 #DOWNLOAD DELLE SPECIE
 #script per fare download usando la tabella
