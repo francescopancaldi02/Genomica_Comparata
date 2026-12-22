@@ -540,4 +540,30 @@ iqtree -m TESTNEW -b 100 -s 00_orthogroups/01_trimmed/ --prefix species_tree -nt
 #comando per rendere tabella ortogruppi leggibile da cafe
 cut -f1,2,3,4,5,6,7 Orthogroups.GeneCount.tsv | sed -E 's/^/NONE\t/' > ../../..family_count.tsv
 
+#Script per trovare la proteina più lunga di ogni ortogruppo
+#!/bin/bash
+
+# this script looks in every OGs looking for the longest protein in order to create a fasta file ready to be used to infer GO and KEGG terms
+
+> longest_protein_OGs.txt
+
+for orthogroup in *.faa; do
+        orthoname=$(basename -s .faa "$orthogroup")
+        maxlen=0
+        maxname=""
+        seq=""
+        #create an orthogroup file without any gap and while read it load two different variables that correspond to consecutive lines
+        while IFS= read -r name && IFS= read -r sequence; do
+                #get the length of the sequence
+                lenprotein=${#sequence}
+                #if the measured length is greater to the one already stored, substitute the max length and sequence name variable
+                if (( lenprotein > maxlen )); then
+                        maxname=${name#>}
+                        maxlen=${lenprotein}
+                        seq=${sequence}
+                fi
+        done < "$orthogroup"
+        # Write the result
+        printf ">%s@%s\n%s\n" "$orthoname" "$maxname" "$seq" >> longest_protein_OGs.txt
+done
 
