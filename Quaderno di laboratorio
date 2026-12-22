@@ -531,3 +531,5 @@ iqtree -m TESTNEW -b 100 -s 00_orthogroups/01_trimmed/ --prefix species_tree -nt
 #07_GENEFAMILIES EVOLUTION
 #comando per rendere tabella ortogruppi leggibile da cafe
 cut -f1,2,3,4,5,6,7 Orthogroups.GeneCount.tsv | sed -E 's/^/NONE\t/' > ../../..family_count.tsv
+
+
